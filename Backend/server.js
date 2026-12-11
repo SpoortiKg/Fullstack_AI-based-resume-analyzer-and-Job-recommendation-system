@@ -12,9 +12,20 @@ require('dotenv').config();
 // Create Express application
 const app = express();
 
-// Middleware
+// Allow requests from local development and deployed frontend
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://careerai-resume-analyzer-ten.vercel.app'
+];
+
 app.use(cors({
-  origin: 'http://localhost:5173'
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  }
 }));
 
 app.use(express.json());
@@ -35,10 +46,10 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log('MongoDB Connected Successfully!');
 
-    app.listen(process.env.PORT || 5000, () => {
-      console.log(
-        `Server running on port ${process.env.PORT || 5000}`
-      );
+    const PORT = process.env.PORT || 5000;
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
     });
   })
   .catch((error) => {
