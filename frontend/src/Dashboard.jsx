@@ -77,7 +77,7 @@ function Dashboard() {
     }
   }
 
-  // Load history automatically when Dashboard opens
+  // Automatically load history when Dashboard opens
   useEffect(() => {
     loadResumeHistory();
   }, []);
@@ -142,7 +142,7 @@ function Dashboard() {
         previousHistory.filter((item) => item._id !== id)
       );
 
-      setMessage(data.message);
+      setMessage(data.message || 'Resume history deleted successfully.');
 
     } catch (err) {
       setHistoryError(
@@ -153,10 +153,19 @@ function Dashboard() {
     }
   }
 
-  // Generate and download PDF report
-  function handleDownloadReport() {
-    if (resumeScore === null) {
-      setError('Please analyze a resume before downloading a report.');
+  // Generate PDF report for current or previous analysis
+  function handleDownloadReport(reportData = null) {
+    const report = reportData || {
+      originalName: 'Current Resume',
+      resumeScore,
+      scoreBreakdown,
+      extractedSkills,
+      analysis,
+      jobRecommendations
+    };
+
+    if (report.resumeScore === null || report.resumeScore === undefined) {
+      setError('No resume analysis available for downloading.');
       return;
     }
 
@@ -210,6 +219,7 @@ function Dashboard() {
       // Report title
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(22);
+
       doc.text('CareerAI', pageWidth / 2, y, {
         align: 'center'
       });
@@ -217,6 +227,7 @@ function Dashboard() {
       y += 9;
 
       doc.setFontSize(15);
+
       doc.text('Resume Analysis Report', pageWidth / 2, y, {
         align: 'center'
       });
@@ -225,6 +236,14 @@ function Dashboard() {
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
+
+      doc.text(
+        `Resume: ${report.originalName || 'Resume'}`,
+        margin,
+        y
+      );
+
+      y += 7;
 
       doc.text(
         `Generated on: ${new Date().toLocaleString()}`,
@@ -236,23 +255,31 @@ function Dashboard() {
 
       // Resume score
       addHeading('1. Resume Score');
-      addText(`Overall Resume Score: ${resumeScore}/100`, 13, true);
 
-      if (scoreBreakdown) {
+      addText(
+        `Overall Resume Score: ${report.resumeScore}/100`,
+        13,
+        true
+      );
+
+      // Score Breakdown
+      if (report.scoreBreakdown) {
         addHeading('2. Score Breakdown');
 
-        Object.entries(scoreBreakdown).forEach(([category, score]) => {
-          addText(
-            `${category.replace(/([A-Z])/g, ' $1')}: ${score} marks`
-          );
-        });
+        Object.entries(report.scoreBreakdown).forEach(
+          ([category, score]) => {
+            addText(
+              `${category.replace(/([A-Z])/g, ' $1')}: ${score} marks`
+            );
+          }
+        );
       }
 
-      // Extracted skills
-      if (extractedSkills) {
+      // Extracted Skills
+      if (report.extractedSkills) {
         addHeading('3. Extracted Skills');
 
-        Object.entries(extractedSkills)
+        Object.entries(report.extractedSkills)
           .filter(([category]) => category !== 'allSkills')
           .forEach(([category, skills]) => {
             addText(
@@ -262,59 +289,61 @@ function Dashboard() {
             );
 
             addText(
-              skills.length > 0 ? skills.join(', ') : 'None detected'
+              Array.isArray(skills) && skills.length > 0
+                ? skills.join(', ')
+                : 'None detected'
             );
           });
       }
 
-      // Strengths
-      if (analysis) {
+      // Resume Strengths
+      if (report.analysis) {
         addHeading('4. Resume Strengths');
 
-        (analysis.strengths || []).forEach((item, index) => {
+        (report.analysis.strengths || []).forEach((item, index) => {
           addText(`${index + 1}. ${item}`);
         });
 
-        if (!analysis.strengths?.length) {
+        if (!report.analysis.strengths?.length) {
           addText('No strengths identified.');
         }
 
         // Weaknesses
         addHeading('5. Areas to Improve');
 
-        (analysis.weaknesses || []).forEach((item, index) => {
+        (report.analysis.weaknesses || []).forEach((item, index) => {
           addText(`${index + 1}. ${item}`);
         });
 
-        if (!analysis.weaknesses?.length) {
+        if (!report.analysis.weaknesses?.length) {
           addText('No major weaknesses identified.');
         }
 
-        // Missing skills
+        // Missing Skills
         addHeading('6. Suggested Skills to Explore');
 
         addText(
-          (analysis.missingSkills || []).join(', ') ||
+          (report.analysis.missingSkills || []).join(', ') ||
           'No suggested skills available.'
         );
 
-        // Improvement suggestions
+        // Suggestions
         addHeading('7. Suggestions for Improvement');
 
-        (analysis.suggestions || []).forEach((item, index) => {
+        (report.analysis.suggestions || []).forEach((item, index) => {
           addText(`${index + 1}. ${item}`);
         });
 
-        if (!analysis.suggestions?.length) {
+        if (!report.analysis.suggestions?.length) {
           addText('No additional suggestions.');
         }
       }
 
-      // Job recommendations
-      if (jobRecommendations.length > 0) {
+      // Job Recommendations
+      if (report.jobRecommendations?.length > 0) {
         addHeading('8. Recommended Jobs');
 
-        jobRecommendations.forEach((job, index) => {
+        report.jobRecommendations.forEach((job, index) => {
           addText(`${index + 1}. ${job.title}`, 12, true);
           addText(`Company: ${job.company}`);
           addText(`Location: ${job.location}`);
@@ -338,8 +367,12 @@ function Dashboard() {
         'Note: Job recommendations are generated from the project database and are not verified live vacancies.'
       );
 
-      // Download PDF
-      doc.save('CareerAI_Resume_Analysis_Report.pdf');
+      // Create a safe PDF filename
+      const safeName = (report.originalName || 'Resume')
+        .replace(/\.pdf$/i, '')
+        .replace(/[^a-z0-9_-]/gi, '_');
+
+      doc.save(`CareerAI_${safeName}_Analysis_Report.pdf`);
 
       setMessage('Your PDF report has been downloaded successfully!');
       setError('');
@@ -419,7 +452,6 @@ function Dashboard() {
 
         <div>
           <a href="/dashboard">Dashboard</a>
-          
 
           <button onClick={() => navigate('/profile')}>
             My Profile
@@ -526,11 +558,12 @@ function Dashboard() {
             View your previously uploaded and analyzed resumes.
           </p>
 
+          {/* Refresh History Button */}
           <button
             onClick={loadResumeHistory}
             disabled={historyLoading}
           >
-            {historyLoading ? 'Loading...' : 'Refresh History'}
+            {historyLoading ? 'Refreshing...' : '🔄 Refresh History'}
           </button>
 
           {historyError && (
@@ -549,6 +582,7 @@ function Dashboard() {
             </p>
           )}
 
+          {/* Individual History Records */}
           {resumeHistory.map((item) => (
             <div className="result-card" key={item._id}>
 
@@ -566,23 +600,35 @@ function Dashboard() {
                   : 'Date unavailable'}
               </p>
 
-              <button
-                onClick={() => viewPreviousAnalysis(item)}
-              >
-                View Previous Analysis
-              </button>
+              <div className="history-buttons">
 
-              <button
-                onClick={() => deleteResumeHistory(item._id)}
-                disabled={deletingId === item._id}
-                style={{
-                  backgroundColor: '#dc2626',
-                  color: 'white',
-                  marginLeft: '10px'
-                }}
-              >
-                {deletingId === item._id ? 'Deleting...' : 'Delete'}
-              </button>
+                {/* View Previous Analysis */}
+                <button
+                  onClick={() => viewPreviousAnalysis(item)}
+                >
+                  📊 View Previous Analysis
+                </button>
+
+                {/* Download Previous Analysis PDF */}
+                <button
+                  onClick={() => handleDownloadReport(item)}
+                >
+                  📄 Download PDF Report
+                </button>
+
+                {/* Delete History */}
+                <button
+                  onClick={() => deleteResumeHistory(item._id)}
+                  disabled={deletingId === item._id}
+                  style={{
+                    backgroundColor: '#dc2626',
+                    color: 'white'
+                  }}
+                >
+                  {deletingId === item._id ? 'Deleting...' : '🗑 Delete'}
+                </button>
+
+              </div>
 
             </div>
           ))}
@@ -595,16 +641,15 @@ function Dashboard() {
 
             <h2>Resume Analysis Results</h2>
 
-            {/* DOWNLOAD PDF BUTTON */}
             <button
-              onClick={handleDownloadReport}
+              onClick={() => handleDownloadReport()}
               style={{
                 backgroundColor: '#2563eb',
                 color: 'white',
                 marginBottom: '20px'
               }}
             >
-              Download PDF Report
+              📄 Download PDF Report
             </button>
 
             <div className="score-card">

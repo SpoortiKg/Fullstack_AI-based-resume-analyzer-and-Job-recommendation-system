@@ -452,3 +452,46 @@
     font-size: 14px;
   }
 }
+
+/* Resume History Buttons */
+
+.history-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.history-buttons button {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 18px;
+  background-color: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.history-buttons button:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.history-buttons button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .history-buttons {
+    flex-direction: column;
+  }
+
+  .history-buttons button {
+    width: 100%;
+  }
+}
+
