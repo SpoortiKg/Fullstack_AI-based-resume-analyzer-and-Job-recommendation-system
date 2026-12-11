@@ -494,4 +494,30 @@
     width: 100%;
   }
 }
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
 
+.history-header button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.history-header button:hover {
+  background-color: #1d4ed8;
+}
+
+.history-header button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
