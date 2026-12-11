@@ -48,7 +48,7 @@ function Profile() {
 
     try {
       const response = await fetch(
-        'http://localhost:5000/api/auth/profile',
+        'https://careerai-backend-dcxu.onrender.com/api/auth/profile',
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -119,7 +119,7 @@ function Profile() {
       setSaving(true);
 
       const response = await fetch(
-        'http://localhost:5000/api/auth/profile',
+        'https://careerai-backend-dcxu.onrender.com/api/auth/profile',
         {
           method: 'PUT',
           headers: {
@@ -178,7 +178,7 @@ function Profile() {
       setSavingSecurity(true);
 
       const response = await fetch(
-        'http://localhost:5000/api/auth/security-question',
+        'https://careerai-backend-dcxu.onrender.com/api/auth/security-question',
         {
           method: 'PUT',
           headers: {

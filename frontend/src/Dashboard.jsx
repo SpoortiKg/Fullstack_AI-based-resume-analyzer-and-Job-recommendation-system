@@ -49,7 +49,7 @@ function Dashboard() {
       setHistoryError('');
 
       const response = await fetch(
-        'http://localhost:5000/api/resume/history',
+        'https://careerai-backend-dcxu.onrender.com/api/resume/history',
         {
           method: 'GET',
           headers: {
@@ -121,7 +121,7 @@ function Dashboard() {
       setHistoryError('');
 
       const response = await fetch(
-        `http://localhost:5000/api/resume/history/${id}`,
+        `https://careerai-backend-dcxu.onrender.com/api/resume/history/${id}`,
         {
           method: 'DELETE',
           headers: {
@@ -408,7 +408,7 @@ function Dashboard() {
       setLoading(true);
 
       const response = await fetch(
-        'http://localhost:5000/api/resume/upload',
+        'https://careerai-backend-dcxu.onrender.com/api/resume/upload',
         {
           method: 'POST',
           headers: {

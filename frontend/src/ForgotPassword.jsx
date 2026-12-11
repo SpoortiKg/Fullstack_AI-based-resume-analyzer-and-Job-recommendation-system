@@ -34,7 +34,7 @@ function ForgotPassword() {
       setLoading(true);
 
       const response = await fetch(
-        'http://localhost:5000/api/auth/forgot-password',
+        'https://careerai-backend-dcxu.onrender.com/api/auth/forgot-password',
         {
           method: 'PUT',
           headers: {

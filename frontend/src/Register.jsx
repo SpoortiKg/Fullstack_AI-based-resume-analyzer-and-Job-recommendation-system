@@ -43,7 +43,7 @@ function Register() {
       setLoading(true);
 
       const response = await fetch(
-        'http://localhost:5000/api/auth/register',
+        'https://careerai-backend-dcxu.onrender.com/api/auth/register',
         {
           method: 'POST',
           headers: {
